@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Idade gestacional por US</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="IG por US">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#6b1436">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c0a12);--ink:light-dark(#2a0f1a,#fbeaf0);--soft:light-dark(#75505f,#cfa5b5);--line:light-dark(#dcc3cd,#5a3142);--field:light-dark(#fbf3f6,#2b131d);--wine:#6b1436;--pick:light-dark(#6b1436,#f3a9c1);--pickink:light-dark(#fff,#2a0f1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,-apple-system,system-ui,sans-serif;overflow-x:clip}
+.in{max-width:560px;margin:auto;padding:20px}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #e8769b;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{padding-top:env(safe-area-inset-top)}main{padding-bottom:calc(20px + env(safe-area-inset-bottom))!important}
+</style></head><body>
+<style>
+header{background:var(--wine);color:#fff}
+h1{font-size:17px;font-weight:600;margin:0}
+#ig{display:block;font-size:clamp(52px,17vw,84px);font-weight:750;line-height:1.05;letter-spacing:-.03em;margin:10px 0 4px;font-variant-numeric:tabular-nums}
+#msg{margin:0;min-height:1.45em;color:#ffdbe6}
+.bar{height:8px;border-radius:4px;background:#ffffff33;margin:14px 0}.bar i{display:block;height:100%;width:0;border-radius:4px;background:#ff9dbb}
+header dl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0}
+dt{font-size:14px;color:#ffdbe6}dd{margin:0;font-size:20px;font-weight:650;font-variant-numeric:tabular-nums}
+</style>
+<header><div class="in"><h1>Idade gestacional por US</h1>
+<output id="ig" aria-live="polite">–</output><p id="msg">Informe a data do US e a IG do laudo.</p>
+<div class="bar"><i id="fill"></i></div>
+<dl><div><dt>DPP (40s0d)</dt><dd id="dpp">–</dd></div><div><dt>DUM estimada</dt><dd id="dum">–</dd></div></dl>
+</div></header>
+<style>
+form{display:grid;gap:16px}
+label.f,legend{display:block;font-weight:600;margin-bottom:6px;padding:0}
+.f+input,#sem{width:100%;height:50px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-size:18px;-webkit-appearance:none;appearance:none;text-align:left}
+input::-webkit-date-and-time-value{text-align:left}
+fieldset{border:0;margin:0;padding:0}
+.seg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.seg label{position:relative}.seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0}
+.seg span{display:grid;place-items:center;height:48px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-size:18px}
+.seg input:checked+span{background:var(--pick);color:var(--pickink);border-color:var(--pick);font-weight:700}
+.seg input:focus-visible+span{outline:3px solid #e8769b;outline-offset:2px}
+.act{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.act button{min-height:50px;border-radius:10px;border:1px solid var(--pick);background:none;font-weight:650;color:var(--pick)}
+#copy{background:var(--pick);color:var(--pickink)}#copy:disabled{opacity:.45}
+#out{margin:0;user-select:all;-webkit-user-select:all;color:var(--soft)}
+</style>
+<main class="in"><form id="form">
+<div><label class="f" for="us">Data do ultrassom</label><input type="date" id="us"></div>
+<div><label class="f" for="sem">Semanas no US</label><input id="sem" type="text" inputmode="numeric" maxlength="2" placeholder="4 a 42" autocomplete="off"></div>
+<fieldset><legend>Dias no US</legend><div class="seg">
+<label><input type="radio" name="d" id="d0" value="0"><span>0</span></label><label><input type="radio" name="d" id="d1" value="1"><span>1</span></label><label><input type="radio" name="d" id="d2" value="2"><span>2</span></label><label><input type="radio" name="d" id="d3" value="3"><span>3</span></label><label><input type="radio" name="d" id="d4" value="4"><span>4</span></label><label><input type="radio" name="d" id="d5" value="5"><span>5</span></label><label><input type="radio" name="d" id="d6" value="6"><span>6</span></label></div></fieldset>
+<div><label class="f" for="ref">Calcular a IG em</label><input type="date" id="ref"></div>
+<div class="act"><button type="button" id="copy" disabled>Copiar texto</button><button type="button" id="nova">Nova paciente</button></div>
+<p id="out"></p></form>
+<style>
+h2{font-size:20px;margin:26px 0 4px}
+ul{list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:11px 0;border-bottom:1px solid var(--line)}
+li b{font-weight:600}li small{font-size:14px;color:var(--soft);grid-column:1}li time{grid-row:1/3;grid-column:2;text-align:right;align-self:center;font-variant-numeric:tabular-nums}
+.past{opacity:.6}.note{font-size:14px;color:var(--soft)}
+</style>
+<h2>Datas da gestação</h2><ul id="marcos"></ul>
+<p class="note" id="off">Preparando o uso sem internet…</p>
+<p class="note">Os dados ficam só nesta tela e não são enviados. Apoio ao cálculo; confira com o laudo.</p>
+</main>
+<script>{
+const $=i=>document.getElementById(i),DAY=864e5
+const parse=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s);return m?Date.UTC(+m[1],m[2]-1,+m[3])/DAY:null}
+const p2=n=>String(n).padStart(2,'0')
+const br=n=>{const d=new Date(n*DAY);return p2(d.getUTCDate())+'/'+p2(d.getUTCMonth()+1)+'/'+d.getUTCFullYear()}
+const wd=n=>Math.floor(n/7)+'s'+n%7+'d'
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+const M=[['Morfológico de 1º trimestre',77,97],['Morfológico de 2º trimestre',140,168],['TOTG 75 g',168,196],['Termo',259,null],['39 semanas',273,null],['41 semanas',287,null]]
+let auto=today()
+const calc=()=>{
+ const us=parse($('us').value),ref=parse($('ref').value),w=/^\d+$/.test($('sem').value)?+$('sem').value:null,r=document.querySelector('[name=d]:checked')
+ let msg='',ok=false,dum=null,ig=null
+ if(w!==null&&(w<4||w>42)){msg='Semanas no US: use de 4 a 42.'}
+ else if(us===null||w===null||!r||ref===null){msg='Informe data do US, semanas, dias e data do cálculo.'}
+ else if(us>parse(today())){msg='A data do US está no futuro.'}
+ else{dum=us-(w*7+ +r.value);ig=ref-dum
+  if(ig<0)msg='A data do cálculo é anterior à DUM estimada.'
+  else if(ig>308)msg='IG acima de 44 semanas. Confira as datas.'
+  else{ok=true;msg='em '+br(ref)+(ig>=294?'. Pós-termo.':'')+(w>=14?'. US após 13s6d: datação menos precisa; prefira o mais precoce.':'')}}
+ $('ig').textContent=ok?wd(ig).replace('s','s '):'–';$('msg').textContent=msg
+ $('fill').style.width=ok?Math.min(100,ig/2.8)+'%':0
+ $('dpp').textContent=ok?br(dum+280):'–';$('dum').textContent=ok?br(dum):'–'
+ $('copy').disabled=!ok;$('copy').textContent='Copiar texto'
+ $('out').textContent=ok?`IG de ${wd(ig)} em ${br(ref)}, datada por US de ${br(us)} (${w}s${r.value}d). DPP: ${br(dum+280)}.`:''
+ $('marcos').innerHTML=M.map(([n,a,b])=>`<li class="${ok&&ig>(b??a)?'past':''}"><b>${n}</b><small>${wd(a)}${b?' a '+wd(b):''}</small><time>${ok?br(dum+a)+(b?'<br>a '+br(dum+b):''):'–'}</time></li>`).join('')
+}
+const day=()=>{const t=today();if($('ref').value===auto&&t!==auto)$('ref').value=t;auto=t;$('us').max=t;calc()}
+$('ref').value=auto
+$('form').addEventListener('input',calc);$('form').addEventListener('change',calc)
+$('form').addEventListener('submit',e=>e.preventDefault())
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)day()})
+$('nova').addEventListener('click',()=>{$('form').reset();auto=today();$('ref').value=auto;$('sem').dispatchEvent(new Event('input',{bubbles:true}));calc();scrollTo(0,0)})
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('out').textContent);$('copy').textContent='Copiado'}catch{$('copy').textContent='Copie abaixo'}})
+day()
+}</script>
+<script>
+{const o=document.getElementById('off'),bad=()=>{o.textContent='Uso sem internet indisponível neste endereço.'}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(bad);navigator.serviceWorker.ready.then(()=>{o.textContent='Pronto para uso sem internet.'})}else bad()}
+</script>
+</body></html>
