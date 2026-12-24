@@ -25,13 +25,13 @@ h1{font-size:17px;font-weight:600;margin:0}
 #ig{display:block;font-size:clamp(52px,17vw,84px);font-weight:750;line-height:1.05;letter-spacing:-.03em;margin:10px 0 4px;font-variant-numeric:tabular-nums}
 #msg{margin:0;min-height:1.45em;color:#ffdbe6}
 .bar{height:8px;border-radius:4px;background:#ffffff33;margin:14px 0}.bar i{display:block;height:100%;width:0;border-radius:4px;background:#ff9dbb}
-header dl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0}
-dt{font-size:14px;color:#ffdbe6}dd{margin:0;font-size:20px;font-weight:650;font-variant-numeric:tabular-nums}
+header dl{margin:0}header dl div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 12px;padding:9px 0;border-top:1px solid #ffffff2e}header dl small{display:block;font-size:14px;font-weight:400;color:#ffdbe6}
+dt{font-size:16px;color:#ffdbe6}dd{margin:0;text-align:right;font-size:20px;font-weight:650;font-variant-numeric:tabular-nums}
 </style>
 <header><div class="in"><h1>Idade gestacional por US</h1>
 <output id="ig" aria-live="polite">–</output><p id="msg">Informe a data do US e a IG do laudo.</p>
 <div class="bar"><i id="fill"></i></div>
-<dl><div><dt>DPP (40s0d)</dt><dd id="dpp">–</dd></div><div><dt>DUM estimada</dt><dd id="dum">–</dd></div></dl>
+<dl><div><dt>DUM prevista</dt><dd id="dum">–</dd></div><div><dt>Concepção prevista</dt><dd id="conc">–</dd></div><div><dt>DPP (40s0d)</dt><dd id="dpp">–</dd></div></dl>
 </div></header>
 <style>
 form{display:grid;gap:16px}
@@ -64,6 +64,10 @@ li b{font-weight:600}li small{font-size:14px;color:var(--soft);grid-column:1}li 
 .past{opacity:.6}.note{font-size:14px;color:var(--soft)}
 </style>
 <h2>Datas da gestação</h2><ul id="marcos"></ul>
+<style>table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:9px 0;border-bottom:1px solid var(--line)}th{font-size:14px;color:var(--soft);font-weight:600}td+td,th+th{text-align:right}</style>
+<h2>Margem de erro do US</h2>
+<table><thead><tr><th>IG no exame</th><th>Margem</th></tr></thead><tbody><tr><td>Até 8s6d</td><td>±5 dias</td></tr><tr><td>9s0d a 15s6d</td><td>±7 dias</td></tr><tr><td>16s0d a 21s6d</td><td>±10 dias</td></tr><tr><td>22s0d a 27s6d</td><td>±14 dias</td></tr><tr><td>28s0d ou mais</td><td>±21 a 30 dias</td></tr></tbody></table>
+<p class="note">Margens conforme ACOG Committee Opinion 700. A partir de 28s, os intervalos usam ±30 dias. Concepção: DUM prevista + 14 dias. Eco fetal: janela ideal da diretriz da SBC (2019); possível a partir de 18s.</p>
 <p class="note" id="off">Preparando o uso sem internet…</p>
 <p class="note">Os dados ficam só nesta tela e não são enviados. Apoio ao cálculo; confira com o laudo.</p>
 </main>
@@ -74,23 +78,26 @@ const p2=n=>String(n).padStart(2,'0')
 const br=n=>{const d=new Date(n*DAY);return p2(d.getUTCDate())+'/'+p2(d.getUTCMonth()+1)+'/'+d.getUTCFullYear()}
 const wd=n=>Math.floor(n/7)+'s'+n%7+'d'
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
-const M=[['Morfológico de 1º trimestre',77,97],['Morfológico de 2º trimestre',140,168],['TOTG 75 g',168,196],['Termo',259,null],['39 semanas',273,null],['41 semanas',287,null]]
+const M=[['Morfológico de 1º trimestre',77,97],['Morfológico de 2º trimestre',140,168],['Ecocardiograma fetal',168,196],['TOTG 75 g',168,196],['Termo',259,null],['39 semanas',273,null],['41 semanas',287,null]]
+// Margem do US em dias, pela IG no exame (ACOG CO 700). [até semana, margem usada, texto]
+const E=[[8,5,'±5 dias'],[15,7,'±7 dias'],[21,10,'±10 dias'],[27,14,'±14 dias'],[99,30,'±21 a 30 dias']]
 let auto=today()
 const calc=()=>{
  const us=parse($('us').value),ref=parse($('ref').value),w=/^\d+$/.test($('sem').value)?+$('sem').value:null,r=document.querySelector('[name=d]:checked')
+ const e=E.find(x=>w<=x[0])??E[4]
  let msg='',ok=false,dum=null,ig=null
  if(w!==null&&(w<4||w>42)){msg='Semanas no US: use de 4 a 42.'}
  else if(us===null||w===null||!r||ref===null){msg='Informe data do US, semanas, dias e data do cálculo.'}
  else if(us>parse(today())){msg='A data do US está no futuro.'}
  else{dum=us-(w*7+ +r.value);ig=ref-dum
-  if(ig<0)msg='A data do cálculo é anterior à DUM estimada.'
+  if(ig<0)msg='A data do cálculo é anterior à DUM prevista.'
   else if(ig>308)msg='IG acima de 44 semanas. Confira as datas.'
-  else{ok=true;msg='em '+br(ref)+(ig>=294?'. Pós-termo.':'')+(w>=14?'. US após 13s6d: datação menos precisa; prefira o mais precoce.':'')}}
+  else{ok=true;msg='em '+br(ref)+(ig>=294?'. Pós-termo.':'')+', margem de '+e[2]+(w>=14?'. US após 13s6d: prefira o mais precoce.':'')}}
  $('ig').textContent=ok?wd(ig).replace('s','s '):'–';$('msg').textContent=msg
  $('fill').style.width=ok?Math.min(100,ig/2.8)+'%':0
- $('dpp').textContent=ok?br(dum+280):'–';$('dum').textContent=ok?br(dum):'–'
+ for(const [i,n] of [['dum',0],['conc',14],['dpp',280]])$(i).innerHTML=ok?br(dum+n)+`<small>${br(dum+n-e[1])} a ${br(dum+n+e[1])}</small>`:'–'
  $('copy').disabled=!ok;$('copy').textContent='Copiar texto'
- $('out').textContent=ok?`IG de ${wd(ig)} em ${br(ref)}, datada por US de ${br(us)} (${w}s${r.value}d). DPP: ${br(dum+280)}.`:''
+ $('out').textContent=ok?`IG de ${wd(ig)} em ${br(ref)}, datada por US de ${br(us)} (${w}s${r.value}d), margem de ${e[2]}. DUM prevista: ${br(dum)}. Concepção prevista: ${br(dum+14)}. DPP: ${br(dum+280)}.`:''
  $('marcos').innerHTML=M.map(([n,a,b])=>`<li class="${ok&&ig>(b??a)?'past':''}"><b>${n}</b><small>${wd(a)}${b?' a '+wd(b):''}</small><time>${ok?br(dum+a)+(b?'<br>a '+br(dum+b):''):'–'}</time></li>`).join('')
 }
 const day=()=>{const t=today();if($('ref').value===auto&&t!==auto)$('ref').value=t;auto=t;$('us').max=t;calc()}
