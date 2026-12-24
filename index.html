@@ -25,13 +25,19 @@ h1{font-size:17px;font-weight:600;margin:0}
 #ig{display:block;font-size:clamp(52px,17vw,84px);font-weight:750;line-height:1.05;letter-spacing:-.03em;margin:10px 0 4px;font-variant-numeric:tabular-nums}
 #msg{margin:0;min-height:1.45em;color:#ffdbe6}
 .bar{height:8px;border-radius:4px;background:#ffffff33;margin:14px 0}.bar i{display:block;height:100%;width:0;border-radius:4px;background:#ff9dbb}
-header dl{margin:0}header dl div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 12px;padding:9px 0;border-top:1px solid #ffffff2e}header dl small{display:block;font-size:14px;font-weight:400;color:#ffdbe6}
-dt{font-size:16px;color:#ffdbe6}dd{margin:0;text-align:right;font-size:20px;font-weight:650;font-variant-numeric:tabular-nums}
+header label{display:block;font-size:14px;color:#ffdbe6;margin-bottom:5px}
+#ref{width:100%;height:46px;padding:0 14px;border:1px solid #ffffff55;border-radius:10px;background:#ffffff1c;color:#fff;color-scheme:dark;font-size:18px;-webkit-appearance:none;appearance:none}
+.peso{margin-top:14px;display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #ffffff2e;padding-top:10px;color:#ffdbe6}.peso b{font-size:28px;color:#fff;font-variant-numeric:tabular-nums}
+.pcs{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:8px;margin-top:6px}.pcs span{display:block;font-size:13px;color:#ffdbe6}.pcs b{font-size:16px;font-variant-numeric:tabular-nums}
+#pmsg{margin:8px 0 0;font-size:14px;color:#ffdbe6}
 </style>
 <header><div class="in"><h1>Idade gestacional por US</h1>
 <output id="ig" aria-live="polite">–</output><p id="msg">Informe a data do US e a IG do laudo.</p>
 <div class="bar"><i id="fill"></i></div>
-<dl><div><dt>DUM prevista</dt><dd id="dum">–</dd></div><div><dt>Concepção prevista</dt><dd id="conc">–</dd></div><div><dt>DPP (40s0d)</dt><dd id="dpp">–</dd></div></dl>
+<label for="ref">Calcular para o dia</label><input type="date" id="ref" form="form">
+<div class="peso"><span>Peso esperado (P50)</span><b id="p50">–</b></div>
+<div class="pcs"><div><span>P3</span><b id="p3">–</b></div><div><span>P10 mínimo</span><b id="p10">–</b></div><div><span>P90 máximo</span><b id="p90">–</b></div><div><span>P97</span><b id="p97">–</b></div></div>
+<p id="pmsg" hidden></p>
 </div></header>
 <style>
 form{display:grid;gap:16px}
@@ -54,20 +60,21 @@ fieldset{border:0;margin:0;padding:0}
 <div><label class="f" for="sem">Semanas no US</label><input id="sem" type="text" inputmode="numeric" maxlength="2" placeholder="4 a 42" autocomplete="off"></div>
 <fieldset><legend>Dias no US</legend><div class="seg">
 <label><input type="radio" name="d" id="d0" value="0"><span>0</span></label><label><input type="radio" name="d" id="d1" value="1"><span>1</span></label><label><input type="radio" name="d" id="d2" value="2"><span>2</span></label><label><input type="radio" name="d" id="d3" value="3"><span>3</span></label><label><input type="radio" name="d" id="d4" value="4"><span>4</span></label><label><input type="radio" name="d" id="d5" value="5"><span>5</span></label><label><input type="radio" name="d" id="d6" value="6"><span>6</span></label></div></fieldset>
-<div><label class="f" for="ref">Calcular a IG em</label><input type="date" id="ref"></div>
 <div class="act"><button type="button" id="copy" disabled>Copiar texto</button><button type="button" id="nova">Nova paciente</button></div>
-<p id="out"></p></form>
+<p id="out" hidden></p></form>
 <style>
 h2{font-size:20px;margin:26px 0 4px}
 ul{list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:11px 0;border-bottom:1px solid var(--line)}
 li b{font-weight:600}li small{font-size:14px;color:var(--soft);grid-column:1}li time{grid-row:1/3;grid-column:2;text-align:right;align-self:center;font-variant-numeric:tabular-nums}
 .past{opacity:.6}.note{font-size:14px;color:var(--soft)}
 </style>
+<style>dl{margin:0}dl div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 12px;padding:10px 0;border-bottom:1px solid var(--line)}dt{font-weight:600}dd{margin:0;text-align:right;font-size:20px;font-weight:650;font-variant-numeric:tabular-nums}dd small{display:block;font-size:14px;font-weight:400;color:var(--soft)}</style>
+<h2>Datação pelo laudo</h2><dl><div><dt>DUM prevista</dt><dd id="dum">–</dd></div><div><dt>Concepção prevista</dt><dd id="conc">–</dd></div><div><dt>DPP (40s0d)</dt><dd id="dpp">–</dd></div></dl>
 <h2>Datas da gestação</h2><ul id="marcos"></ul>
 <style>table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:9px 0;border-bottom:1px solid var(--line)}th{font-size:14px;color:var(--soft);font-weight:600}td+td,th+th{text-align:right}</style>
 <h2>Margem de erro do US</h2>
 <table><thead><tr><th>IG no exame</th><th>Margem</th></tr></thead><tbody><tr><td>Até 8s6d</td><td>±5 dias</td></tr><tr><td>9s0d a 15s6d</td><td>±7 dias</td></tr><tr><td>16s0d a 21s6d</td><td>±10 dias</td></tr><tr><td>22s0d a 27s6d</td><td>±14 dias</td></tr><tr><td>28s0d ou mais</td><td>±21 a 30 dias</td></tr></tbody></table>
-<p class="note">Margens conforme ACOG Committee Opinion 700. A partir de 28s, os intervalos usam ±30 dias. Concepção: DUM prevista + 14 dias. Eco fetal: janela ideal da diretriz da SBC (2019); possível a partir de 18s.</p>
+<p class="note">Margens conforme ACOG Committee Opinion 700. A partir de 28s, os intervalos usam ±30 dias. Concepção: DUM prevista + 14 dias. Peso: curva de Hadlock (1991), de 10s a 40s; é o esperado para a IG, não o peso estimado por biometria. Eco fetal: janela ideal da diretriz da SBC (2019); possível a partir de 18s.</p>
 <p class="note" id="off">Preparando o uso sem internet…</p>
 <p class="note">Os dados ficam só nesta tela e não são enviados. Apoio ao cálculo; confira com o laudo.</p>
 </main>
@@ -81,6 +88,10 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1
 const M=[['Morfológico de 1º trimestre',77,97],['Morfológico de 2º trimestre',140,168],['Ecocardiograma fetal',168,196],['TOTG 75 g',168,196],['Termo',259,null],['39 semanas',273,null],['41 semanas',287,null]]
 // Margem do US em dias, pela IG no exame (ACOG CO 700). [até semana, margem usada, texto]
 const E=[[8,5,'±5 dias'],[15,7,'±7 dias'],[21,10,'±10 dias'],[27,14,'±14 dias'],[99,30,'±21 a 30 dias']]
+// Peso em gramas, Hadlock 1991: P50 pela equação; demais percentis pelas razões da tabela original
+const P=[['p3',.75],['p10',.83],['p50',1],['p90',1.17],['p97',1.25]]
+const peso=n=>{const w=n/7;return Math.exp(.578+.332*w-.00354*w**2)}
+const g=x=>Math.round(x).toLocaleString('pt-BR')+' g'
 let auto=today()
 const calc=()=>{
  const us=parse($('us').value),ref=parse($('ref').value),w=/^\d+$/.test($('sem').value)?+$('sem').value:null,r=document.querySelector('[name=d]:checked')
@@ -92,21 +103,24 @@ const calc=()=>{
  else{dum=us-(w*7+ +r.value);ig=ref-dum
   if(ig<0)msg='A data do cálculo é anterior à DUM prevista.'
   else if(ig>308)msg='IG acima de 44 semanas. Confira as datas.'
-  else{ok=true;msg='em '+br(ref)+(ig>=294?'. Pós-termo.':'')+', margem de '+e[2]+(w>=14?'. US após 13s6d: prefira o mais precoce.':'')}}
+  else{ok=true;msg=($('ref').value===today()?'hoje, ':'em ')+br(ref)+(ig>=294?'. Pós-termo.':'')+', margem de '+e[2]+(w>=14?'. US após 13s6d: prefira o mais precoce.':'')}}
  $('ig').textContent=ok?wd(ig).replace('s','s '):'–';$('msg').textContent=msg
  $('fill').style.width=ok?Math.min(100,ig/2.8)+'%':0
  for(const [i,n] of [['dum',0],['conc',14],['dpp',280]])$(i).innerHTML=ok?br(dum+n)+`<small>${br(dum+n-e[1])} a ${br(dum+n+e[1])}</small>`:'–'
- $('copy').disabled=!ok;$('copy').textContent='Copiar texto'
- $('out').textContent=ok?`IG de ${wd(ig)} em ${br(ref)}, datada por US de ${br(us)} (${w}s${r.value}d), margem de ${e[2]}. DUM prevista: ${br(dum)}. Concepção prevista: ${br(dum+14)}. DPP: ${br(dum+280)}.`:''
+ const pw=ok&&ig>=70&&ig<=280?peso(ig):null
+ for(const [i,k] of P)$(i).textContent=pw?g(pw*k):'–'
+ $('pmsg').hidden=!ok||!!pw;$('pmsg').textContent='A curva de peso vai de 10s0d a 40s0d.'
+ $('copy').disabled=!ok;$('copy').textContent='Copiar texto';$('out').hidden=true
+ $('out').textContent=ok?`IG de ${wd(ig)} em ${br(ref)}, datada por US de ${br(us)} (${w}s${r.value}d), margem de ${e[2]}. DUM prevista: ${br(dum)}. Concepção prevista: ${br(dum+14)}. DPP: ${br(dum+280)}.`+(pw?` Peso esperado para a IG (Hadlock): P50 ${g(pw)}, P10 ${g(pw*.83)}, P90 ${g(pw*1.17)}.`:''):''
  $('marcos').innerHTML=M.map(([n,a,b])=>`<li class="${ok&&ig>(b??a)?'past':''}"><b>${n}</b><small>${wd(a)}${b?' a '+wd(b):''}</small><time>${ok?br(dum+a)+(b?'<br>a '+br(dum+b):''):'–'}</time></li>`).join('')
 }
 const day=()=>{const t=today();if($('ref').value===auto&&t!==auto)$('ref').value=t;auto=t;$('us').max=t;calc()}
 $('ref').value=auto
-$('form').addEventListener('input',calc);$('form').addEventListener('change',calc)
+document.addEventListener('input',calc);document.addEventListener('change',calc)
 $('form').addEventListener('submit',e=>e.preventDefault())
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)day()})
 $('nova').addEventListener('click',()=>{$('form').reset();auto=today();$('ref').value=auto;$('sem').dispatchEvent(new Event('input',{bubbles:true}));calc();scrollTo(0,0)})
-$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('out').textContent);$('copy').textContent='Copiado'}catch{$('copy').textContent='Copie abaixo'}})
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('out').textContent);$('copy').textContent='Copiado'}catch{$('copy').textContent='Copie abaixo';$('out').hidden=false}})
 day()
 }</script>
 <script>
